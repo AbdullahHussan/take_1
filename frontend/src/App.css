@@ -427,73 +427,100 @@ h1, h2, h3, h4, h5, h6 {
   font-style: italic;
 }
 
-/* Split Editor Layout */
-.split-editor {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  height: calc(100vh - 350px);
+/* WYSIWYG Editor */
+.wysiwyg-editor {
   min-height: 500px;
-}
-
-.editor-pane,
-.preview-pane {
-  display: flex;
-  flex-direction: column;
+  padding: 2rem;
   border: 2px solid #e9ecef;
   border-radius: 12px;
-  overflow: hidden;
   background: white;
-}
-
-.pane-label {
-  padding: 0.75rem 1rem;
-  background: #f8f9fa;
-  border-bottom: 2px solid #e9ecef;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: #636e72;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.editor-pane textarea {
-  flex: 1;
-  border: none;
-  border-radius: 0;
-  padding: 1.5rem;
-  font-size: 1rem;
-  line-height: 1.8;
-  resize: none;
-  height: 100%;
-}
-
-.editor-pane textarea:focus {
-  outline: none;
-  box-shadow: none;
-}
-
-.preview-pane {
-  overflow-y: auto;
-}
-
-.live-preview-content {
-  flex: 1;
-  padding: 2rem;
-  overflow-y: auto;
-}
-
-.live-preview-content .preview-title {
-  font-size: 2.25rem;
-  margin-bottom: 1.5rem;
-  color: #2d3436;
-  line-height: 1.2;
-}
-
-.live-preview-content .markdown-content {
   font-size: 1.05rem;
   line-height: 1.8;
   color: #2d3436;
+  outline: none;
+  overflow-y: auto;
+  max-height: calc(100vh - 350px);
+}
+
+.wysiwyg-editor:focus {
+  border-color: #2d3436;
+}
+
+.wysiwyg-editor .placeholder-text {
+  color: #999;
+  font-style: italic;
+}
+
+.wysiwyg-editor:focus .placeholder-text,
+.wysiwyg-editor:not(:empty) .placeholder-text {
+  display: none;
+}
+
+.wysiwyg-editor h1 {
+  font-size: 2rem;
+  margin: 2rem 0 1rem;
+  font-weight: 600;
+}
+
+.wysiwyg-editor h2 {
+  font-size: 1.75rem;
+  margin: 1.75rem 0 0.75rem;
+  font-weight: 600;
+}
+
+.wysiwyg-editor h3 {
+  font-size: 1.5rem;
+  margin: 1.5rem 0 0.75rem;
+  font-weight: 600;
+}
+
+.wysiwyg-editor p {
+  margin-bottom: 1.25rem;
+}
+
+.wysiwyg-editor strong,
+.wysiwyg-editor b {
+  font-weight: 700;
+}
+
+.wysiwyg-editor em,
+.wysiwyg-editor i {
+  font-style: italic;
+}
+
+.wysiwyg-editor ul,
+.wysiwyg-editor ol {
+  margin: 1.25rem 0;
+  padding-left: 2rem;
+}
+
+.wysiwyg-editor li {
+  margin-bottom: 0.5rem;
+}
+
+.wysiwyg-editor code {
+  background: #f1f3f5;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.95em;
+  font-family: 'Courier New', monospace;
+}
+
+.wysiwyg-editor blockquote {
+  border-left: 4px solid #2d3436;
+  padding-left: 1.5rem;
+  margin: 1.5rem 0;
+  color: #636e72;
+  font-style: italic;
+}
+
+.wysiwyg-editor a {
+  color: #2d3436;
+  text-decoration: underline;
+}
+
+.wysiwyg-editor a:hover {
+  opacity: 0.7;
 }
 
 .title-input {
