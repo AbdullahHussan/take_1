@@ -984,19 +984,9 @@ h1, h2, h3, h4, h5, h6 {
     height: 180px;
   }
 
-  /* Split editor stacks vertically on mobile */
-  .split-editor {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    height: auto;
-    min-height: 800px;
-  }
-
-  .editor-pane textarea {
-    min-height: 350px;
-  }
-
-  .live-preview-content {
-    min-height: 350px;
+  /* WYSIWYG editor on mobile */
+  .wysiwyg-editor {
+    min-height: 400px;
+    padding: 1.5rem;
   }
 }
