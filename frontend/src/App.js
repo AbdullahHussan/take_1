@@ -339,12 +339,13 @@ const SearchPage = () => {
   );
 };
 
-// Create Blog Page
+// Create Blog Page with Rich Text Toolbar
 const CreateBlogPage = () => {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [preview, setPreview] = useState(false);
+  const textareaRef = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -361,6 +362,46 @@ const CreateBlogPage = () => {
       toast.error('Failed to publish blog');
     }
   };
+
+  const insertMarkdown = (before, after = '') => {
+    const textarea = document.querySelector('[data-testid="blog-content-textarea"]');
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = content.substring(start, end);
+    const beforeText = content.substring(0, start);
+    const afterText = content.substring(end);
+
+    let newText;
+    if (selectedText) {
+      newText = beforeText + before + selectedText + after + afterText;
+    } else {
+      newText = beforeText + before + after + afterText;
+    }
+
+    setContent(newText);
+    
+    // Set cursor position after insertion
+    setTimeout(() => {
+      const newPosition = start + before.length + (selectedText ? selectedText.length : 0);
+      textarea.focus();
+      textarea.setSelectionRange(newPosition, newPosition);
+    }, 0);
+  };
+
+  const formatButtons = [
+    { icon: 'B', label: 'Bold', action: () => insertMarkdown('**', '**'), style: 'font-bold' },
+    { icon: 'I', label: 'Italic', action: () => insertMarkdown('*', '*'), style: 'italic' },
+    { icon: 'H1', label: 'Heading 1', action: () => insertMarkdown('\n# ', '\n') },
+    { icon: 'H2', label: 'Heading 2', action: () => insertMarkdown('\n## ', '\n') },
+    { icon: 'H3', label: 'Heading 3', action: () => insertMarkdown('\n### ', '\n') },
+    { icon: '•', label: 'Bullet List', action: () => insertMarkdown('\n- ', '\n') },
+    { icon: '1.', label: 'Numbered List', action: () => insertMarkdown('\n1. ', '\n') },
+    { icon: '""', label: 'Quote', action: () => insertMarkdown('\n> ', '\n') },
+    { icon: '<>', label: 'Code', action: () => insertMarkdown('`', '`') },
+    { icon: 'Link', label: 'Link', action: () => insertMarkdown('[', '](url)') },
+  ];
 
   return (
     <div className="create-page" data-testid="create-blog-page">
@@ -384,8 +425,25 @@ const CreateBlogPage = () => {
             required
             data-testid="blog-title-input"
           />
+          
+          <div className="editor-toolbar">
+            {formatButtons.map((btn, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className={`toolbar-btn ${btn.style || ''}`}
+                onClick={btn.action}
+                title={btn.label}
+                data-testid={`format-${btn.label.toLowerCase().replace(' ', '-')}`}
+              >
+                {btn.icon}
+              </button>
+            ))}
+          </div>
+
           <Textarea
-            placeholder="Write your story in markdown...\n\n# Heading\n**Bold text**\n*Italic text*\n- List item"
+            ref={textareaRef}
+            placeholder="Start writing your story... Use the toolbar buttons above to format your text."
             value={content}
             onChange={(e) => setContent(e.target.value)}
             className="content-textarea"
