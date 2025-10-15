@@ -427,6 +427,75 @@ h1, h2, h3, h4, h5, h6 {
   font-style: italic;
 }
 
+/* Split Editor Layout */
+.split-editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  height: calc(100vh - 350px);
+  min-height: 500px;
+}
+
+.editor-pane,
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #e9ecef;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+
+.pane-label {
+  padding: 0.75rem 1rem;
+  background: #f8f9fa;
+  border-bottom: 2px solid #e9ecef;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #636e72;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.editor-pane textarea {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  padding: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.8;
+  resize: none;
+  height: 100%;
+}
+
+.editor-pane textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.preview-pane {
+  overflow-y: auto;
+}
+
+.live-preview-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.live-preview-content .preview-title {
+  font-size: 2.25rem;
+  margin-bottom: 1.5rem;
+  color: #2d3436;
+  line-height: 1.2;
+}
+
+.live-preview-content .markdown-content {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: #2d3436;
+}
+
 .title-input {
   height: 60px;
   font-size: 1.5rem;
