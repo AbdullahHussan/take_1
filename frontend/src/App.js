@@ -339,12 +339,11 @@ const SearchPage = () => {
   );
 };
 
-// Create Blog Page with Rich Text Toolbar
+// Create Blog Page with Rich Text Toolbar and Live Preview
 const CreateBlogPage = () => {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [preview, setPreview] = useState(false);
   const textareaRef = useState(null);
 
   const handleSubmit = async (e) => {
@@ -408,59 +407,63 @@ const CreateBlogPage = () => {
       <div className="create-header">
         <h2>Write Your Story</h2>
         <div className="create-actions">
-          <Button variant="outline" onClick={() => setPreview(!preview)} data-testid="preview-button">
-            {preview ? 'Edit' : 'Preview'}
-          </Button>
           <Button onClick={handleSubmit} data-testid="publish-button">Publish</Button>
         </div>
       </div>
 
-      {!preview ? (
-        <form className="create-form">
-          <Input
-            placeholder="Blog title..."
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="title-input"
-            required
-            data-testid="blog-title-input"
-          />
-          
-          <div className="editor-toolbar">
-            {formatButtons.map((btn, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className={`toolbar-btn ${btn.style || ''}`}
-                onClick={btn.action}
-                title={btn.label}
-                data-testid={`format-${btn.label.toLowerCase().replace(' ', '-')}`}
-              >
-                {btn.icon}
-              </button>
-            ))}
-          </div>
-
-          <Textarea
-            ref={textareaRef}
-            placeholder="Start writing your story... Use the toolbar buttons above to format your text."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className="content-textarea"
-            rows={20}
-            required
-            data-testid="blog-content-textarea"
-          />
-        </form>
-      ) : (
-        <div className="preview-container">
-          <h1 className="preview-title">{title || 'Untitled'}</h1>
-          <div 
-            className="markdown-content"
-            dangerouslySetInnerHTML={{ __html: marked(content || '*No content yet*') }}
-          />
+      <form className="create-form">
+        <Input
+          placeholder="Blog title..."
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="title-input"
+          required
+          data-testid="blog-title-input"
+        />
+        
+        <div className="editor-toolbar">
+          {formatButtons.map((btn, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className={`toolbar-btn ${btn.style || ''}`}
+              onClick={btn.action}
+              title={btn.label}
+              data-testid={`format-${btn.label.toLowerCase().replace(' ', '-')}`}
+            >
+              {btn.icon}
+            </button>
+          ))}
         </div>
-      )}
+
+        <div className="split-editor">
+          <div className="editor-pane">
+            <div className="pane-label">Write (Markdown)</div>
+            <Textarea
+              ref={textareaRef}
+              placeholder="Start writing your story... Use the toolbar buttons above to format your text."
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              className="content-textarea split"
+              rows={20}
+              required
+              data-testid="blog-content-textarea"
+            />
+          </div>
+          
+          <div className="preview-pane">
+            <div className="pane-label">Live Preview</div>
+            <div className="live-preview-content">
+              {title && <h1 className="preview-title">{title}</h1>}
+              <div 
+                className="markdown-content"
+                dangerouslySetInnerHTML={{ __html: marked(content || '*Start writing to see preview...*') }}
+                data-testid="live-preview"
+              />
+            </div>
+          </div>
+        </div>
+      </form>
     </div>
   );
 };
