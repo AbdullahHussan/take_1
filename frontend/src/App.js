@@ -339,12 +339,12 @@ const SearchPage = () => {
   );
 };
 
-// Create Blog Page with Rich Text Toolbar and Live Preview
+// Create Blog Page with WYSIWYG Editor
 const CreateBlogPage = () => {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const textareaRef = useState(null);
+  const editorRef = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -362,44 +362,92 @@ const CreateBlogPage = () => {
     }
   };
 
-  const insertMarkdown = (before, after = '') => {
-    const textarea = document.querySelector('[data-testid="blog-content-textarea"]');
-    if (!textarea) return;
+  const applyFormat = (command, value = null) => {
+    document.execCommand(command, false, value);
+    updateContent();
+  };
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selectedText = content.substring(start, end);
-    const beforeText = content.substring(0, start);
-    const afterText = content.substring(end);
-
-    let newText;
-    if (selectedText) {
-      newText = beforeText + before + selectedText + after + afterText;
-    } else {
-      newText = beforeText + before + after + afterText;
+  const updateContent = () => {
+    const editor = document.querySelector('[data-testid="wysiwyg-editor"]');
+    if (editor) {
+      // Convert HTML back to markdown
+      const html = editor.innerHTML;
+      const markdown = htmlToMarkdown(html);
+      setContent(markdown);
     }
+  };
 
-    setContent(newText);
+  const htmlToMarkdown = (html) => {
+    // Create a temporary div to parse HTML
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
     
-    // Set cursor position after insertion
-    setTimeout(() => {
-      const newPosition = start + before.length + (selectedText ? selectedText.length : 0);
-      textarea.focus();
-      textarea.setSelectionRange(newPosition, newPosition);
-    }, 0);
+    let markdown = '';
+    
+    const processNode = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return node.textContent;
+      }
+      
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const tagName = node.tagName.toLowerCase();
+        const text = Array.from(node.childNodes).map(processNode).join('');
+        
+        switch(tagName) {
+          case 'h1': return `\n# ${text}\n`;
+          case 'h2': return `\n## ${text}\n`;
+          case 'h3': return `\n### ${text}\n`;
+          case 'strong':
+          case 'b': return `**${text}**`;
+          case 'em':
+          case 'i': return `*${text}*`;
+          case 'code': return `\`${text}\``;
+          case 'blockquote': return `\n> ${text}\n`;
+          case 'ul': 
+            return '\n' + Array.from(node.children).map(li => 
+              `- ${Array.from(li.childNodes).map(processNode).join('')}`
+            ).join('\n') + '\n';
+          case 'ol': 
+            return '\n' + Array.from(node.children).map((li, idx) => 
+              `${idx + 1}. ${Array.from(li.childNodes).map(processNode).join('')}`
+            ).join('\n') + '\n';
+          case 'a': 
+            return `[${text}](${node.getAttribute('href') || 'url'})`;
+          case 'br': return '\n';
+          case 'p': return text + '\n\n';
+          case 'div': return text + '\n';
+          default: return text;
+        }
+      }
+      return '';
+    };
+    
+    return Array.from(temp.childNodes).map(processNode).join('').trim();
   };
 
   const formatButtons = [
-    { icon: 'B', label: 'Bold', action: () => insertMarkdown('**', '**'), style: 'font-bold' },
-    { icon: 'I', label: 'Italic', action: () => insertMarkdown('*', '*'), style: 'italic' },
-    { icon: 'H1', label: 'Heading 1', action: () => insertMarkdown('\n# ', '\n') },
-    { icon: 'H2', label: 'Heading 2', action: () => insertMarkdown('\n## ', '\n') },
-    { icon: 'H3', label: 'Heading 3', action: () => insertMarkdown('\n### ', '\n') },
-    { icon: '•', label: 'Bullet List', action: () => insertMarkdown('\n- ', '\n') },
-    { icon: '1.', label: 'Numbered List', action: () => insertMarkdown('\n1. ', '\n') },
-    { icon: '""', label: 'Quote', action: () => insertMarkdown('\n> ', '\n') },
-    { icon: '<>', label: 'Code', action: () => insertMarkdown('`', '`') },
-    { icon: 'Link', label: 'Link', action: () => insertMarkdown('[', '](url)') },
+    { icon: 'B', label: 'Bold', action: () => applyFormat('bold'), style: 'font-bold' },
+    { icon: 'I', label: 'Italic', action: () => applyFormat('italic'), style: 'italic' },
+    { icon: 'H1', label: 'Heading 1', action: () => applyFormat('formatBlock', '<h1>') },
+    { icon: 'H2', label: 'Heading 2', action: () => applyFormat('formatBlock', '<h2>') },
+    { icon: 'H3', label: 'Heading 3', action: () => applyFormat('formatBlock', '<h3>') },
+    { icon: '•', label: 'Bullet List', action: () => applyFormat('insertUnorderedList') },
+    { icon: '1.', label: 'Numbered List', action: () => applyFormat('insertOrderedList') },
+    { icon: '""', label: 'Quote', action: () => applyFormat('formatBlock', '<blockquote>') },
+    { icon: '<>', label: 'Code', action: () => {
+      const selection = window.getSelection();
+      if (selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0);
+        const code = document.createElement('code');
+        code.appendChild(range.extractContents());
+        range.insertNode(code);
+        updateContent();
+      }
+    }},
+    { icon: 'Link', label: 'Link', action: () => {
+      const url = prompt('Enter URL:');
+      if (url) applyFormat('createLink', url);
+    }},
   ];
 
   return (
@@ -436,32 +484,16 @@ const CreateBlogPage = () => {
           ))}
         </div>
 
-        <div className="split-editor">
-          <div className="editor-pane">
-            <div className="pane-label">Write (Markdown)</div>
-            <Textarea
-              ref={textareaRef}
-              placeholder="Start writing your story... Use the toolbar buttons above to format your text."
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="content-textarea split"
-              rows={20}
-              required
-              data-testid="blog-content-textarea"
-            />
-          </div>
-          
-          <div className="preview-pane">
-            <div className="pane-label">Live Preview</div>
-            <div className="live-preview-content">
-              {title && <h1 className="preview-title">{title}</h1>}
-              <div 
-                className="markdown-content"
-                dangerouslySetInnerHTML={{ __html: marked(content || '*Start writing to see preview...*') }}
-                data-testid="live-preview"
-              />
-            </div>
-          </div>
+        <div
+          ref={editorRef}
+          contentEditable
+          className="wysiwyg-editor markdown-content"
+          onInput={updateContent}
+          onBlur={updateContent}
+          data-testid="wysiwyg-editor"
+          suppressContentEditableWarning
+        >
+          <p className="placeholder-text">Start writing your story... Select text and use the toolbar buttons to format.</p>
         </div>
       </form>
     </div>
