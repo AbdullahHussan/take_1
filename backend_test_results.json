@@ -1,0 +1,83 @@
+{
+  "timestamp": "2025-10-15T03:50:38.575187",
+  "total_tests": 15,
+  "passed_tests": 15,
+  "success_rate": "100.0%",
+  "test_details": [
+    {
+      "test": "User Registration",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "User Registration for Login Test",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "User Login",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Get Current User Profile",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Update User Profile",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Get User Profile",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Create Blog",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Get Blogs Feed",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Get Single Blog",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Search Blogs",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Get User Blogs",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Add Comment",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Get Comments",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Add to Favorites",
+      "success": true,
+      "details": ""
+    },
+    {
+      "test": "Remove from Favorites",
+      "success": true,
+      "details": ""
+    }
+  ]
+}
